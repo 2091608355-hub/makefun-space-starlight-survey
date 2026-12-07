@@ -4,11 +4,23 @@
 //
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 // Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output.
+//
+// Two sandbox lessons are baked in here (both reproduced locally, both
+// failed with exit code 1 before this fix):
+//  - The entry imports the kit as plain JavaScript
+//    (./vendor/makefun-game.js, a tsc-compiled twin of makefun-game.ts
+//    verified to write byte-identical dossiers). Node 22 before 22.18
+//    has type stripping off unless --experimental-strip-types is passed,
+//    so importing any .ts file fails there with ERR_UNKNOWN_FILE_EXTENSION.
+//  - The output directory is cleared by removing its *contents*, never
+//    the directory itself: the grader runs as uid 65534 with /output
+//    writable but its parent / not writable, so rmSync('/output') dies
+//    with EACCES (rmdir '/output').
 
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildDossier, DossierError } from './vendor/makefun-game.ts';
+import { buildDossier, DossierError } from './vendor/makefun-game.js';
 
 const repoRoot = dirname(fileURLToPath(import.meta.url));
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
@@ -29,9 +41,29 @@ function copyIntoOutput(name) {
   console.log(`copied ${name}/`);
 }
 
-function handIn() {
-  rmSync(outDir, { recursive: true, force: true });
+function clearOutputDir() {
+  // Empty outDir without removing outDir itself: the grader runs as an
+  // unprivileged user and /output's parent is not writable by it, so
+  // removing the directory itself fails with EACCES. Removing the entries
+  // inside it only needs write permission on outDir, which it has.
+  let names;
+  try {
+    names = readdirSync(outDir);
+  } catch (err) {
+    if (err.code === 'ENOENT') {
+      mkdirSync(outDir, { recursive: true });
+      return;
+    }
+    throw err;
+  }
+  for (const name of names) {
+    rmSync(join(outDir, name), { recursive: true, force: true });
+  }
   mkdirSync(outDir, { recursive: true });
+}
+
+function handIn() {
+  clearOutputDir();
   copyIntoOutput('game');
   copyIntoOutput('screenshots');
 
