@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starlight Survey — chart the Veridia system</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="800"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="panel" id="panel-left">
+      <div class="row"><span class="label">FUEL</span><div class="bar"><div id="fuel-fill" class="fill fuel"></div></div><span id="fuel-num" class="num">100</span></div>
+      <div class="row"><span class="label">HULL</span><div class="bar"><div id="hull-fill" class="fill hull"></div></div><span id="hull-num" class="num">100</span></div>
+      <div class="row"><span class="label">SPEED</span><span id="speed-num" class="num wide">0</span><span class="unit">m/s</span></div>
+    </div>
+    <div class="panel" id="panel-right">
+      <div class="row"><span class="label">SURVEY</span><span id="survey-num" class="num wide">0 / 6</span></div>
+      <div class="row"><span class="label">SCORE</span><span id="score-num" class="num wide">0</span></div>
+      <div class="row"><span class="label">NEXT</span><span id="next-num" class="num wide">—</span></div>
+    </div>
+    <div id="compass"><span id="compass-arrow">➤</span><span id="compass-text">BEACON</span></div>
+    <div id="toast"></div>
+    <div id="scan-ring"></div>
+  </div>
+
+  <div id="overlay-title" class="overlay">
+    <h1>STARLIGHT SURVEY</h1>
+    <p class="sub">Chart the unmapped Veridia system</p>
+    <p class="story">You fly the survey skiff <b>Kestrel</b>. Six beacons wait among the
+    rocks and the solar wind. Scan them all, then bring the data home to
+    the Waystation — and mind your fuel and your hull.</p>
+    <div class="controls">
+      <p><b>W A S D / arrows</b> — thrust &nbsp;·&nbsp; <b>Click</b> — set autopilot waypoint</p>
+      <p><b>Space</b> — scan pulse &nbsp;·&nbsp; <b>P</b> — pause &nbsp;·&nbsp; <b>M</b> — sound &nbsp;·&nbsp; <b>R</b> — restart</p>
+    </div>
+    <p class="hint">Press <b>Enter</b> or click to launch</p>
+  </div>
+
+  <div id="overlay-pause" class="overlay hidden">
+    <h1>PAUSED</h1>
+    <p class="hint">Press <b>P</b> to keep flying</p>
+  </div>
+
+  <div id="overlay-end" class="overlay hidden">
+    <h1 id="end-title">SURVEY COMPLETE</h1>
+    <p id="end-text" class="story"></p>
+    <p class="stats"><span id="end-score"></span> · <span id="end-time"></span></p>
+    <p class="hint">Press <b>R</b> to fly again</p>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
